@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Outfit:wght@400;600;700;800;900&display=swap" />
+    <script src="vendor/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/jsm/"
+        }
+      }
+    </script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0b1120;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+      #world3d {
+        z-index: 1;
+      }
+      #broll {
+        z-index: 2;
+      }
+      #hook {
+        z-index: 3;
+      }
+      #hud {
+        z-index: 4;
+      }
+      #captions {
+        z-index: 5;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="322"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="world3d"
+        data-composition-id="world3d"
+        data-composition-src="compositions/world3d.html"
+        data-start="0"
+        data-duration="322"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="broll"
+        data-composition-id="broll"
+        data-composition-src="compositions/broll-cards.html"
+        data-start="0"
+        data-duration="322"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="hook"
+        data-composition-id="hook"
+        data-composition-src="compositions/hook-kinetic.html"
+        data-start="0"
+        data-duration="10.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="hud"
+        data-composition-id="hud"
+        data-composition-src="compositions/hud-overlays.html"
+        data-start="0"
+        data-duration="322"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="captions"
+        data-composition-id="captions"
+        data-composition-src="compositions/captions.html"
+        data-start="0"
+        data-duration="322"
+        data-track-index="3"
+        data-track-kind="captions"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <audio
+        id="narration-audio"
+        src="assets/audio/narration-labs.mp3"
+        class="clip"
+        data-start="0"
+        data-duration="320.29"
+        data-volume="1"
+        data-track-index="4"
+      ></audio>
+      <audio
+        id="bgm-bed"
+        src="assets/audio/bgm-bed.wav"
+        class="clip"
+        data-start="0"
+        data-duration="322"
+        data-volume="0.14"
+        data-fade-in="1.2"
+        data-fade-out="3.0"
+        data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;highpass&quot;,&quot;id&quot;:&quot;n1&quot;,&quot;label&quot;:&quot;Remove Rumble&quot;,&quot;params&quot;:{&quot;frequency&quot;:120,&quot;q&quot;:0.707,&quot;poles&quot;:&quot;2&quot;}},{&quot;type&quot;:&quot;peaking&quot;,&quot;id&quot;:&quot;n2&quot;,&quot;label&quot;:&quot;Voiceover Carve&quot;,&quot;params&quot;:{&quot;frequency&quot;:1800,&quot;gain&quot;:-4.5,&quot;q&quot;:1.2}}]}"
+        data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.22},{&quot;t&quot;:0.4,&quot;v&quot;:0.11},{&quot;t&quot;:105.0,&quot;v&quot;:0.11},{&quot;t&quot;:106.0,&quot;v&quot;:0.17},{&quot;t&quot;:109.5,&quot;v&quot;:0.11},{&quot;t&quot;:156.1,&quot;v&quot;:0.11},{&quot;t&quot;:156.25,&quot;v&quot;:0.01},{&quot;t&quot;:156.85,&quot;v&quot;:0.01},{&quot;t&quot;:157.3,&quot;v&quot;:0.12},{&quot;t&quot;:259.5,&quot;v&quot;:0.11},{&quot;t&quot;:259.65,&quot;v&quot;:0.01},{&quot;t&quot;:260.25,&quot;v&quot;:0.01},{&quot;t&quot;:260.7,&quot;v&quot;:0.12},{&quot;t&quot;:320.2,&quot;v&quot;:0.11},{&quot;t&quot;:320.8,&quot;v&quot;:0.24},{&quot;t&quot;:322,&quot;v&quot;:0.05}]}]}"
+        data-track-index="5"
+      ></audio>
+      <audio id="sfx-landing" src="assets/audio/sfx-thud.wav" class="clip" data-start="0.45" data-duration="0.45" data-volume="0.55" data-track-index="6"></audio>
+      <audio id="sfx-broll-1" src="assets/audio/sfx-whoosh.wav" class="clip" data-start="13.0" data-duration="0.35" data-volume="0.32" data-track-index="6"></audio>
+      <audio id="sfx-error" src="assets/audio/sfx-error.wav" class="clip" data-start="31.0" data-duration="0.5" data-volume="0.42" data-track-index="6"></audio>
+      <audio id="sfx-chime" src="assets/audio/sfx-chime.wav" class="clip" data-start="38.2" data-duration="0.8" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="sfx-broll-2" src="assets/audio/sfx-whoosh.wav" class="clip" data-start="43.0" data-duration="0.35" data-volume="0.32" data-track-index="6"></audio>
+      <audio id="sfx-door" src="assets/audio/sfx-boom.wav" class="clip" data-start="68.2" data-duration="1.2" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="sfx-id" src="assets/audio/sfx-boom.wav" class="clip" data-start="94.2" data-duration="1.2" data-volume="0.5" data-track-index="6"></audio>
+      <audio id="sfx-kevin" src="assets/audio/sfx-boom.wav" class="clip" data-start="156.8" data-duration="1.2" data-volume="0.65" data-track-index="6"></audio>
+      <audio id="sfx-broll-code" src="assets/audio/sfx-whoosh.wav" class="clip" data-start="178.5" data-duration="0.35" data-volume="0.32" data-track-index="6"></audio>
+      <audio id="sfx-chair" src="assets/audio/sfx-boom.wav" class="clip" data-start="260.2" data-duration="1.2" data-volume="0.5" data-track-index="6"></audio>
+      <audio id="sfx-bonk" src="assets/audio/sfx-bonk.wav" class="clip" data-start="294.2" data-duration="0.4" data-volume="0.6" data-track-index="6"></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

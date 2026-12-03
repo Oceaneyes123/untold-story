@@ -1,0 +1,116 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #world3d-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+  <div id="root" data-composition-id="world3d" data-width="1920" data-height="1080">
+    <canvas id="world3d-canvas" data-layout-allow-overflow></canvas>
+  </div>
+  <script>
+    const worldTl = gsap.timeline({ paused: true });
+    worldTl.to({}, {
+      duration: 322,
+      ease: 'none',
+      onUpdate: () => {
+        if (window.__hfWorld3dRender) {
+          window.__hfWorld3dRender(worldTl.time());
+        }
+      },
+    }, 0);
+    window.__timelines["world3d"] = worldTl;
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { createDaveRig } from './scripts/dave-rig.js';
+    import { createWorldDiorama } from './scripts/worlds.js';
+    import { updateSceneAtTime } from './scripts/choreography.js';
+
+    const canvas = document.getElementById('world3d-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(1920, 1080, false);
+    renderer.setPixelRatio(1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1120);
+    scene.fog = new THREE.FogExp2(0x0b1120, 0.038);
+
+    const camera = new THREE.PerspectiveCamera(40, 1920 / 1080, 0.1, 80);
+
+    // Three-point + upward chin bounce + dedicated character rim (eliminates dark jaw shadow)
+    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x475569, 1.05);
+    scene.add(hemi);
+
+    const chinFill = new THREE.DirectionalLight(0xffe4c4, 0.55);
+    chinFill.position.set(0.5, -3.5, 4.5);
+    scene.add(chinFill);
+
+    const charRim = new THREE.DirectionalLight(0x7dd3fc, 0.9);
+    charRim.position.set(-2.5, 3.8, -4.5);
+    scene.add(charRim);
+
+    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.85);
+    keyLight.position.set(4.5, 8.5, 5.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.normalBias = 0.02;
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 25;
+    keyLight.shadow.camera.left = -7;
+    keyLight.shadow.camera.right = 7;
+    keyLight.shadow.camera.top = 7;
+    keyLight.shadow.camera.bottom = -7;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.35);
+    rimLight.position.set(-5.0, 4.0, -5.5);
+    scene.add(rimLight);
+
+    const dave = createDaveRig();
+    scene.add(dave.root);
+
+    const world = createWorldDiorama(scene, dave);
+    const ctx = {
+      dave,
+      world,
+      camera,
+      scene,
+      lights: { hemi, key: keyLight, rim: rimLight, charRim, chinFill },
+    };
+
+    const composer = new EffectComposer(renderer);
+    composer.setSize(1920, 1080);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(1920, 1080), 0.24, 0.35, 0.88);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    function renderAt(time) {
+      updateSceneAtTime(time, ctx);
+      composer.render();
+    }
+
+    window.__hfWorld3dRender = renderAt;
+    window.addEventListener('hf-seek', (event) => {
+      renderAt(event.detail.time);
+    });
+
+    const initT = window.__timelines['world3d'] ? window.__timelines['world3d'].time() : (window.__hfThreeTime || 0);
+    renderAt(initT);
+  </script>
+</template>

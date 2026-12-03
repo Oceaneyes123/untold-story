@@ -1,0 +1,473 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: 'Outfit', sans-serif;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .broll-panel {
+      position: absolute;
+      opacity: 0;
+      visibility: hidden;
+    }
+    /* Half-screen split cards (860-920px wide, min 40px body) */
+    .split-card {
+      top: 120px;
+      width: 860px;
+      padding: 40px 44px;
+      border-radius: 26px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 3px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+      color: #f8fafc;
+    }
+    .split-head {
+      font-size: 56px;
+      font-weight: 900;
+      color: #38bdf8;
+      margin-bottom: 24px;
+      letter-spacing: -0.01em;
+    }
+    /* 1. RPG Stat Card (13-24s) */
+    #br-stats {
+      right: 70px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0;
+      font-size: 42px;
+      font-weight: 700;
+    }
+    .stat-bar-bg {
+      width: 340px;
+      height: 26px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 13px;
+      background: #38bdf8;
+    }
+    .stat-real {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 2px solid rgba(255, 255, 255, 0.2);
+      color: #fca5a5;
+      font-size: 40px;
+      font-weight: 800;
+    }
+    /* 2. YouTube Channel + Code Stack (43-56.5s) */
+    #br-yt {
+      left: 70px;
+      border-color: rgba(239, 68, 68, 0.7);
+    }
+    .yt-head {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .yt-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 46px;
+    }
+    .code-block {
+      background: #020617;
+      border-radius: 16px;
+      padding: 26px 30px;
+      font-size: 40px;
+      color: #7dd3fc;
+      line-height: 1.5;
+    }
+    /* 3. Full-Frame Movie Screen Cutaway (60-65.2s) */
+    .full-cutaway {
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 140px;
+    }
+    #br-movie {
+      background: radial-gradient(circle at 50% 45%, #450a0a 0%, #090d16 78%);
+    }
+    .letterbox-top,
+    .letterbox-bot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 96px;
+      background: #000000;
+    }
+    .letterbox-top { top: 0; }
+    .letterbox-bot { bottom: 0; }
+    .movie-title {
+      font-size: 96px;
+      font-weight: 900;
+      color: #fef08a;
+      text-align: center;
+      text-shadow: 0 0 40px rgba(250, 204, 21, 0.45);
+    }
+    .movie-sub {
+      margin-top: 24px;
+      font-size: 44px;
+      font-weight: 700;
+      color: #fca5a5;
+    }
+    /* 4. Missing Poster (84-92s) */
+    #br-missing {
+      right: 80px;
+      top: 110px;
+      width: 680px;
+      padding: 44px;
+      border-radius: 18px;
+      background: #fef3c7;
+      color: #1c1917;
+      border: 6px solid #78350f;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.7);
+      text-align: center;
+    }
+    .missing-banner {
+      background: #dc2626;
+      color: #fef2f2;
+      font-size: 76px;
+      font-weight: 900;
+      padding: 14px 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      letter-spacing: 0.08em;
+    }
+    /* 5. Full-Frame Rapid-Cut Genre Cards (110-123.8s) */
+    .genre-full {
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 140px;
+      text-align: center;
+    }
+    .genre-kicker {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      margin-bottom: 16px;
+    }
+    .genre-big {
+      font-size: 116px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+    .genre-desc {
+      margin-top: 20px;
+      font-size: 44px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    /* 6. Full-Frame 3-Panel Mood Montage (163.5-177.8s) */
+    #br-moods {
+      inset: 0;
+      display: flex;
+      background: #0b1120;
+    }
+    .mood-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 32px 180px;
+      border-right: 2px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+    }
+    .mood-col:last-child { border-right: none; }
+    .mood-label {
+      font-size: 62px;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+    .mood-sub {
+      font-size: 40px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    /* 7. 50/50 Code-to-Rig Split (178.5-193.5s) */
+    #br-codehud {
+      left: 60px;
+      width: 900px;
+      border-color: rgba(34, 211, 238, 0.7);
+    }
+    /* 8. Full-Frame Theory / Comment Corkboard (226.5-248s) */
+    #br-comments {
+      inset: 0;
+      background: radial-gradient(circle at 50% 40%, #1e1b4b 0%, #090d16 80%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 160px;
+    }
+    .comment-card {
+      width: 1080px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 3px solid rgba(234, 179, 8, 0.55);
+      border-radius: 20px;
+      padding: 28px 36px;
+      margin: 16px 0;
+      font-size: 42px;
+      color: #f8fafc;
+    }
+    .called-badge {
+      margin-top: 20px;
+      padding: 14px 40px;
+      border-radius: 999px;
+      background: #eab308;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 48px;
+    }
+    /* 9. YouTube End-Screen Outro (308-321.8s) */
+    #br-outro {
+      right: 70px;
+      top: 120px;
+      width: 780px;
+      border-color: rgba(56, 189, 248, 0.7);
+    }
+    .outro-grid {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      margin-top: 20px;
+    }
+    .outro-sub-circle {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      border: 5px solid #fecaca;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .outro-next-box {
+      flex: 1;
+      height: 190px;
+      border-radius: 18px;
+      background: #020617;
+      border: 4px dashed #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+    .outro-comment {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 2px solid rgba(255, 255, 255, 0.16);
+      font-size: 40px;
+      font-weight: 800;
+      color: #fde047;
+      text-align: center;
+    }
+  </style>
+  <div id="root" data-composition-id="broll" data-width="1920" data-height="1080">
+    <!-- 1. Half-Screen RPG Stat Card -->
+    <div id="br-stats" class="broll-panel split-card">
+      <div class="split-head mono">DAVE_3D.STATS</div>
+      <div class="stat-row"><span>Posture</span><div class="stat-bar-bg"><div id="stat-bar-posture" class="stat-bar-fill" style="width:20%"></div></div></div>
+      <div class="stat-row"><span>Hair Volume</span><div class="stat-bar-bg"><div id="stat-bar-hair" class="stat-bar-fill" style="width:0%"></div></div></div>
+      <div class="stat-row"><span>Sleep Needed</span><span id="stat-sleep-zero" class="mono" style="color:#4ade80;opacity:0;display:inline-block">0 HRS</span></div>
+      <div id="stat-real-sleep" class="stat-real mono" style="opacity:0;visibility:hidden">REAL_DAVE: SLEEP = 3.5 HRS</div>
+    </div>
+
+    <!-- 2. Half-Screen YouTube Channel + Code Stack -->
+    <div id="br-yt" class="broll-panel split-card">
+      <div class="yt-head">
+        <div class="yt-avatar">U</div>
+        <div>
+          <div style="font-size:48px;font-weight:900">Unwritten Stories</div>
+          <div class="mono" style="font-size:40px;color:#94a3b8">@unwrittenstories</div>
+        </div>
+      </div>
+      <div class="code-block mono">
+        <span id="yt-line-1" style="opacity:0">while (awake) {</span><br/>
+        <span id="yt-line-2" style="opacity:0">&nbsp;&nbsp;writeStory();</span><br/>
+        <span id="yt-line-3" style="opacity:0">&nbsp;&nbsp;debugKnees();</span><br/>
+        <span id="yt-line-4" style="opacity:0">}</span>
+      </div>
+    </div>
+
+    <!-- 3. Full-Frame Movie Screen Cutaway -->
+    <div id="br-movie" class="broll-panel full-cutaway">
+      <div class="letterbox-top"></div>
+      <div class="movie-title">DON'T OPEN THAT DOOR!</div>
+      <div class="movie-sub">EVERY HORROR MOVIE AUDIENCE EVER</div>
+      <div class="letterbox-bot"></div>
+    </div>
+
+    <!-- 4. Large Missing Poster -->
+    <div id="br-missing" class="broll-panel">
+      <div class="missing-banner">MISSING</div>
+      <div style="font-size:46px;font-weight:900">LAST SEEN: 10 YEARS AGO</div>
+      <div class="mono" style="font-size:40px;margin-top:20px;color:#44403c">REWARD: YOUR EVENING</div>
+    </div>
+
+    <!-- 5. Full-Frame Rapid-Cut Genre Cards -->
+    <div id="br-g1" class="broll-panel genre-full" style="background:radial-gradient(circle,#0c4a6e 0%,#061523 80%)">
+      <div class="genre-kicker mono" style="color:#38bdf8">01</div>
+      <div class="genre-big">MYSTERIES</div>
+    </div>
+    <div id="br-g2" class="broll-panel genre-full" style="background:radial-gradient(circle,#7c2d12 0%,#180e0a 80%)">
+      <div class="genre-kicker mono" style="color:#fb923c">02</div>
+      <div class="genre-big">SURVIVAL</div>
+    </div>
+    <div id="br-g3" class="broll-panel genre-full" style="background:radial-gradient(circle,#581c87 0%,#120b24 80%)">
+      <div class="genre-kicker mono" style="color:#c084fc">GENRE 03</div>
+      <div class="genre-big">THRILLERS</div>
+      <div class="genre-desc">Nobody can be trusted</div>
+    </div>
+    <div id="br-g4" class="broll-panel genre-full" style="background:radial-gradient(circle,#1e3a8a 0%,#0b1120 80%)">
+      <div class="genre-kicker mono" style="color:#60a5fa">GENRE 04</div>
+      <div class="genre-big">EMOTIONAL</div>
+      <div class="genre-desc">Stories that hit hard</div>
+    </div>
+    <div id="br-g5" class="broll-panel genre-full" style="background:radial-gradient(circle,#713f12 0%,#0b1120 80%)">
+      <div class="genre-kicker mono" style="color:#fde047">GENRE 05</div>
+      <div class="genre-big">PLOT TWISTS</div>
+      <div class="genre-desc">Questionable life decisions</div>
+    </div>
+
+    <!-- 6. Full-Frame 3-Panel Mood Montage -->
+    <div id="br-moods" class="broll-panel">
+      <div class="mood-col" style="background:linear-gradient(180deg,#0f172a,#1e3a8a)">
+        <div class="mood-label" style="color:#60a5fa">EMOTIONAL</div>
+        <div class="mood-sub">Stories that hit hard</div>
+      </div>
+      <div class="mood-col" style="background:linear-gradient(180deg,#0f172a,#713f12)">
+        <div class="mood-label" style="color:#facc15">FUNNY</div>
+        <div class="mood-sub">Questionable decisions</div>
+      </div>
+      <div class="mood-col" style="background:linear-gradient(180deg,#0f172a,#4c1d95)">
+        <div class="mood-label" style="color:#c084fc">STUNNING</div>
+        <div class="mood-sub">Staring at your screen</div>
+      </div>
+    </div>
+
+    <!-- 7. 50/50 Code-to-Rig Split -->
+    <div id="br-codehud" class="broll-panel split-card">
+      <div class="split-head mono" style="color:#22d3ee">RIG_PIPELINE.JS</div>
+      <div class="code-block mono" style="color:#a5f3fc">
+        const dave = createDaveRig();<br/>
+        dave.legL.knee.rotation.x = 0;<br/>
+        // status: building_world...
+      </div>
+    </div>
+
+    <!-- 8. Full-Frame Theory / Comment Corkboard -->
+    <div id="br-comments" class="broll-panel">
+      <div class="split-head mono" style="color:#facc15;font-size:64px">THEORY BOARD</div>
+      <div class="comment-card"><b>@viewer42:</b> I KNEW IT WAS KEVIN FROM EPISODE 1!</div>
+      <div class="comment-card"><b>@sleuth99:</b> Why is that wooden chair in every scene?!</div>
+      <div class="called-badge">CALLED IT ✓</div>
+    </div>
+
+    <!-- 8b. Right-Side Split Card: YOUR PROBLEMS -> THEIR PROBLEMS (281.18 - 288.10s) -->
+    <div id="br-problems" class="broll-panel split-card" style="left:auto;right:72px;overflow:hidden">
+      <div id="prob-your">
+        <div class="split-head mono" style="color:#38bdf8">YOUR PROBLEMS</div>
+        <div class="comment-card" id="prob-item-1" style="width:100%;box-sizing:border-box;font-size:32px;padding:14px 18px">• 99+ unread emails</div>
+        <div class="comment-card" id="prob-item-2" style="width:100%;box-sizing:border-box;font-size:32px;padding:14px 18px">• Monday 8:00 AM</div>
+      </div>
+      <div id="prob-their" style="display:none">
+        <div class="split-head mono" style="color:#ef4444">THEIR PROBLEMS</div>
+        <div class="comment-card" style="width:100%;box-sizing:border-box;font-size:32px;padding:14px 18px;border-left-color:#ef4444;color:#fecaca">• Zombies</div>
+        <div class="comment-card" style="width:100%;box-sizing:border-box;font-size:32px;padding:14px 18px;border-left-color:#ef4444;color:#fecaca">• Betrayal</div>
+        <div class="comment-card" style="width:100%;box-sizing:border-box;font-size:32px;padding:14px 18px;border-left-color:#ef4444;color:#fecaca">• Haunted Chair</div>
+      </div>
+    </div>
+
+    <!-- 9. Half-Screen YouTube End-Screen Outro -->
+    <div id="br-outro" class="broll-panel split-card">
+      <div class="split-head mono" style="font-size:48px">UNWRITTEN STORIES</div>
+      <div class="outro-grid">
+        <div class="outro-sub-circle">SUB</div>
+        <div class="outro-next-box">▶ NEXT STORY</div>
+      </div>
+      <div class="outro-comment">COMMENT YOUR STORY IDEA BELOW</div>
+    </div>
+  </div>
+  <script>
+    const BROLL_WINDOWS = [
+      ['br-stats', 13.2, 24.52, 36],
+      ['br-yt', 42.8, 49.7, -36],
+      ['br-movie', 60.0, 65.2, 0],
+      ['br-missing', 87.7, 92.2, 36],
+      ['br-codehud', 178.5, 193.5, -36],
+      ['br-comments', 226.5, 248.0, 0],
+      ['br-problems', 281.18, 288.10, 36],
+      ['br-outro', 308.0, 321.8, 36],
+    ];
+    const tl = gsap.timeline({ paused: true });
+    for (const [id, start, end, dx] of BROLL_WINDOWS) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      tl.set(el, { visibility: 'visible' }, start);
+      tl.fromTo(
+        el,
+        { opacity: 0, x: dx, scale: dx === 0 ? 1.03 : 0.96 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.28, ease: 'power3.out' },
+        start
+      );
+      tl.to(el, { opacity: 0, x: dx * 0.4, duration: 0.22, ease: 'power2.in' }, end - 0.22);
+      tl.set(el, { opacity: 0, visibility: 'hidden' }, end);
+    }
+    // Synchronized inner stat row animations (13.20 - 24.52s)
+    tl.fromTo('#stat-bar-posture', { width: '20%' }, { width: '99%', duration: 0.48, ease: 'back.out(2.0)' }, 13.35);
+    tl.fromTo('#stat-bar-hair', { width: '0%' }, { width: '95%', duration: 0.45, ease: 'power3.out' }, 14.45);
+    tl.fromTo(
+      '#stat-sleep-zero',
+      { opacity: 0, scale: 0.65, textShadow: '0 0 0px rgba(74, 222, 128, 0)' },
+      { opacity: 1, scale: 1.08, textShadow: '0 0 22px rgba(74, 222, 128, 0.95)', duration: 0.25, ease: 'back.out(2.2)' },
+      16.0
+    );
+    tl.to('#stat-sleep-zero', { scale: 1, textShadow: '0 0 8px rgba(74, 222, 128, 0.35)', duration: 0.35, ease: 'power2.out' }, 16.25);
+    tl.set('#stat-real-sleep', { visibility: 'visible' }, 22.4);
+    tl.fromTo(
+      '#stat-real-sleep',
+      { opacity: 0, scale: 1.32, x: -12, color: '#ef4444' },
+      { opacity: 1, scale: 1, x: 0, color: '#f87171', duration: 0.22, ease: 'power4.out' },
+      22.4
+    );
+    // Progressive code typing on #br-yt (44.5s, 46.5s, 48.0s)
+    tl.fromTo('#yt-line-1', { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.2, ease: 'power2.out' }, 44.5);
+    tl.fromTo('#yt-line-2', { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.2, ease: 'power2.out' }, 46.5);
+    tl.fromTo(['#yt-line-3', '#yt-line-4'], { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.2, ease: 'power2.out' }, 48.0);
+    // YOUR PROBLEMS fade/strike -> THEIR PROBLEMS flip (281.18 - 288.10s)
+    tl.to(['#prob-item-1', '#prob-item-2'], { opacity: 0.45, textDecoration: 'line-through', duration: 0.6 }, 282.6);
+    tl.set('#prob-your', { display: 'none' }, 284.2);
+    tl.set('#prob-their', { display: 'block' }, 284.2);
+    tl.fromTo('#prob-their', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.22, ease: 'back.out(2.0)' }, 284.2);
+    window.__timelines['broll'] = tl;
+  </script>
+</template>

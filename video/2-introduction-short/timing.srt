@@ -1,0 +1,335 @@
+1
+00:00:00,000 --> 00:00:05,400
+Hey, what's up? So, first things first, my name is Dave, and welcome to Unwritten Stories.
+
+2
+00:00:07,199 --> 00:00:12,319
+me. Just a slightly upgraded version of me. Better posture, probably better hair, and
+
+3
+00:00:12,319 --> 00:00:16,619
+the ability to survive without eight hours of sleep. Unfortunately, the guy behind this
+
+4
+00:00:16,619 --> 00:00:20,779
+character doesn't have that luxury. A little bit about myself. I'm actually a computer
+
+5
+00:00:20,779 --> 00:00:25,179
+geek. I spend a significant portion of my life staring at a computer trying to figure
+
+6
+00:00:25,179 --> 00:00:26,639
+out why something isn't working.
+
+7
+00:00:26,987 --> 00:00:31,327
+And occasionally, when everything finally works, I have absolutely no idea why.
+
+8
+00:00:31,627 --> 00:00:35,087
+So naturally, I decided to start a YouTube channel where I could spend even more time
+
+9
+00:00:35,087 --> 00:00:35,887
+in front of a computer.
+
+10
+00:00:36,187 --> 00:00:37,487
+Very healthy decision, I know.
+
+11
+00:00:37,747 --> 00:00:41,407
+But instead of talking about technology or programming, I wanted to do something different.
+
+12
+00:00:41,587 --> 00:00:42,607
+I wanted to tell stories.
+
+13
+00:00:42,847 --> 00:00:45,687
+You know that feeling when you're watching a movie and you're practically yelling at
+
+14
+00:00:45,687 --> 00:00:46,127
+your screen?
+
+15
+00:00:46,427 --> 00:00:47,307
+Don't open that door.
+
+16
+00:00:47,647 --> 00:00:50,887
+And then they open the door. Of course they do. And somehow, we still want to know what's
+
+17
+00:00:50,887 --> 00:00:54,287
+behind it. That's the kind of experience I want to create here. Imagine you're walking
+
+18
+00:00:54,287 --> 00:00:58,287
+home one evening, and you find a wallet on the ground. Nothing unusual, right? But what
+
+19
+00:00:58,287 --> 00:01:02,267
+if the person who owns that wallet has been missing for ten years? Or, even worse, what
+
+20
+00:01:02,267 --> 00:01:03,907
+if the ID inside has your face on it?
+
+21
+00:01:04,077 --> 00:01:05,017
+Well, congratulations.
+
+22
+00:01:05,657 --> 00:01:07,917
+Your peaceful evening is officially ruined.
+
+23
+00:01:08,357 --> 00:01:09,997
+That's what I love about storytelling.
+
+24
+00:01:10,637 --> 00:01:11,977
+Something completely ordinary
+
+25
+00:01:11,977 --> 00:01:14,337
+can turn into something incredibly interesting.
+
+26
+00:01:14,797 --> 00:01:16,697
+So what can you expect from this channel?
+
+27
+00:01:17,537 --> 00:01:19,897
+Mysteries, survival stories, psychological thrillers,
+
+28
+00:01:20,217 --> 00:01:22,277
+emotional stories, unexpected endings,
+
+29
+00:01:22,597 --> 00:01:25,337
+and fictional people making questionable life decisions.
+
+30
+00:01:25,937 --> 00:01:27,537
+And yes, there will be zombies,
+
+31
+00:01:27,897 --> 00:01:30,357
+because apparently watching civilization collapse
+
+32
+00:01:30,357 --> 00:01:32,457
+while people chase each other around for dinner
+
+33
+00:01:32,457 --> 00:01:33,337
+is entertainment.
+
+34
+00:01:33,337 --> 00:01:36,297
+But I'm also interested in what happens between the characters.
+
+35
+00:01:36,778 --> 00:01:39,718
+Imagine being trapped with your closest friends during an apocalypse.
+
+36
+00:01:40,578 --> 00:01:43,618
+There's only enough food for three people, but there are four of you.
+
+37
+00:01:44,218 --> 00:01:46,958
+Suddenly, that friendship might not be as strong as you thought.
+
+38
+00:01:47,578 --> 00:01:51,218
+Sometimes, the scariest thing in a zombie apocalypse isn't the zombies.
+
+39
+00:01:51,698 --> 00:01:52,538
+It's your friend Kevin.
+
+40
+00:01:53,198 --> 00:01:54,258
+Sorry if your name is Kevin.
+
+41
+00:01:54,818 --> 00:01:55,398
+Nothing personal.
+
+42
+00:01:55,938 --> 00:01:58,458
+Of course, not everything here will be dark or scary.
+
+43
+00:01:58,806 --> 00:02:01,006
+Some stories will be emotional, some might be funny,
+
+44
+00:02:01,146 --> 00:02:02,966
+and others might leave you staring at your screen
+
+45
+00:02:02,966 --> 00:02:04,126
+wondering what just happened.
+
+46
+00:02:04,686 --> 00:02:06,646
+Now, you might also notice that the animation here
+
+47
+00:02:06,646 --> 00:02:07,446
+is a little different.
+
+48
+00:02:07,886 --> 00:02:10,046
+Instead of using a traditional animation workflow,
+
+49
+00:02:10,306 --> 00:02:12,446
+I'm actually creating the characters, environments,
+
+50
+00:02:12,626 --> 00:02:13,986
+and animations through code.
+
+51
+00:02:14,566 --> 00:02:15,486
+Sounds pretty cool, right?
+
+52
+00:02:15,718 --> 00:02:20,398
+Well, the reality is that sometimes I spend an unreasonable amount of time trying to make
+
+53
+00:02:20,398 --> 00:02:23,798
+a character walk without looking like they've forgotten how knees work.
+
+54
+00:02:24,258 --> 00:02:28,318
+So if you ever see someone walking strangely, just pretend it's part of their personality.
+
+55
+00:02:28,858 --> 00:02:29,818
+They've been through a lot.
+
+56
+00:02:30,218 --> 00:02:32,458
+This channel is also a little experiment for me.
+
+57
+00:02:32,458 --> 00:02:36,798
+I want to see how far I can push programming, animation, and storytelling together.
+
+58
+00:02:37,107 --> 00:02:41,427
+Hopefully months from now, you'll look back at this video and say, wow, he finally figured
+
+59
+00:02:41,427 --> 00:02:42,607
+out how knees work?
+
+60
+00:02:43,147 --> 00:02:43,807
+That would be nice.
+
+61
+00:02:44,407 --> 00:02:46,687
+I'd also love for you guys to get involved in the stories.
+
+62
+00:02:47,227 --> 00:02:51,447
+Share your theories, tell me which characters you trust, which ones you hate, and which
+
+63
+00:02:51,447 --> 00:02:53,687
+ones you think aren't surviving the next episode.
+
+64
+00:02:54,167 --> 00:02:58,467
+And if you correctly predict an ending, feel free to come back to your old comment and
+
+65
+00:02:58,467 --> 00:02:59,107
+brag about it.
+
+66
+00:02:59,333 --> 00:03:04,533
+You've earned it. I'll also be experimenting with stories that span multiple episodes where
+
+67
+00:03:04,533 --> 00:03:09,913
+seemingly insignificant details might become important later. Although sometimes a chair in
+
+68
+00:03:09,913 --> 00:03:14,973
+the background is just a chair. Please don't spend three hours investigating it. But then again,
+
+69
+00:03:15,573 --> 00:03:20,413
+maybe it isn't just a chair. Anyway, this channel is still a work in progress. I'm learning,
+
+70
+00:03:20,693 --> 00:03:25,733
+experimenting, and probably going to make a few questionable creative decisions along the way.
+
+71
+00:03:26,013 --> 00:03:28,353
+But hopefully, you'll enjoy being part of that journey.
+
+72
+00:03:28,713 --> 00:03:33,693
+If you enjoy a good mystery, an unexpected plot twist, or simply want to forget about
+
+73
+00:03:33,693 --> 00:03:38,453
+your own problems by watching fictional people deal with significantly worse ones, you're
+
+74
+00:03:38,453 --> 00:03:39,093
+in the right place.
+
+75
+00:03:39,553 --> 00:03:40,313
+Consider subscribing.
+
+76
+00:03:40,753 --> 00:03:41,693
+You don't have to, of course.
+
+77
+00:03:42,093 --> 00:03:45,013
+This animated version of me can't physically stop you from leaving.
+
+78
+00:03:45,353 --> 00:03:46,833
+I haven't programmed that feature yet.
+
+79
+00:03:47,123 --> 00:03:51,003
+Before you go, let me know in the comments what kind of stories you'd love to see on
+
+80
+00:03:51,003 --> 00:03:51,403
+this channel.
+
+81
+00:03:51,783 --> 00:03:52,843
+I'm genuinely curious.
+
+82
+00:03:53,283 --> 00:03:57,483
+Anyway, I'm Dave, this is Unwritten Stories, and I've got quite a few stories to tell.
+
+83
+00:03:57,883 --> 00:04:01,943
+I'll see you in the next video, assuming, of course, I survive the animation process.
+
+84
+00:04:02,363 --> 00:04:02,603
+See ya!

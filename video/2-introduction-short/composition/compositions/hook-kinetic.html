@@ -1,0 +1,198 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: 'Outfit', sans-serif;
+    }
+    .hk-el {
+      position: absolute;
+      opacity: 0;
+      visibility: hidden;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    #hk-hey {
+      left: 140px;
+      top: 150px;
+      font-size: 148px;
+      color: #fde047;
+    }
+    #hk-ring {
+      left: 120px;
+      top: 160px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 8px solid #38bdf8;
+    }
+    #hk-whats {
+      right: 140px;
+      top: 180px;
+      font-size: 96px;
+      color: #ffffff;
+    }
+    #hk-up {
+      right: 140px;
+      top: 290px;
+      font-size: 112px;
+      color: #38bdf8;
+    }
+    #hk-so {
+      left: 120px;
+      top: 180px;
+      font-size: 72px;
+      color: #94a3b8;
+    }
+    #hk-01 {
+      left: 120px;
+      top: 270px;
+      padding: 8px 22px;
+      border-radius: 14px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 52px;
+    }
+    #hk-first1 {
+      left: 245px;
+      top: 266px;
+      font-size: 86px;
+      color: #ffffff;
+    }
+    #hk-things {
+      left: 120px;
+      top: 370px;
+      font-size: 82px;
+      color: #cbd5e1;
+    }
+    #hk-first2 {
+      left: 120px;
+      top: 465px;
+      font-size: 92px;
+      color: #fde047;
+      border-bottom: 8px solid #fde047;
+    }
+    #hk-myname {
+      left: 120px;
+      top: 200px;
+      font-size: 56px;
+      color: #cbd5e1;
+    }
+    #hk-dave {
+      left: 120px;
+      top: 270px;
+      font-size: 132px;
+      color: #38bdf8;
+    }
+    #hk-welcome {
+      right: 120px;
+      top: 160px;
+      font-size: 56px;
+      color: #cbd5e1;
+    }
+    #hk-unwritten {
+      right: 120px;
+      top: 230px;
+      font-size: 92px;
+      color: #ffffff;
+      border-bottom: 8px solid #38bdf8;
+    }
+    #hk-stories {
+      right: 120px;
+      top: 345px;
+      font-size: 96px;
+      color: #fde047;
+    }
+    #hk-yes {
+      left: 120px;
+      top: 180px;
+      font-size: 84px;
+      color: #4ade80;
+    }
+    #hk-thisis {
+      left: 120px;
+      top: 280px;
+      font-size: 64px;
+      color: #e2e8f0;
+    }
+    #hk-tech {
+      left: 120px;
+      top: 365px;
+      font-size: 68px;
+      color: #22d3ee;
+      background: rgba(8, 47, 73, 0.85);
+      padding: 8px 20px;
+      border: 3px solid #22d3ee;
+      border-radius: 12px;
+    }
+    #hk-me {
+      left: 120px;
+      top: 475px;
+      font-size: 112px;
+      color: #ffffff;
+    }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="hk-ring" class="hk-el"></div>
+    <div id="hk-hey" class="hk-el">HEY!</div>
+    <div id="hk-whats" class="hk-el">WHAT'S</div>
+    <div id="hk-up" class="hk-el">UP?</div>
+    <div id="hk-so" class="hk-el">SO,</div>
+    <div id="hk-01" class="hk-el mono">01</div>
+    <div id="hk-first1" class="hk-el">FIRST</div>
+    <div id="hk-things" class="hk-el">THINGS</div>
+    <div id="hk-first2" class="hk-el">FIRST</div>
+    <div id="hk-myname" class="hk-el">MY NAME IS</div>
+    <div id="hk-dave" class="hk-el">DAVE</div>
+    <div id="hk-welcome" class="hk-el">WELCOME TO</div>
+    <div id="hk-unwritten" class="hk-el">UNWRITTEN</div>
+    <div id="hk-stories" class="hk-el">STORIES.</div>
+    <div id="hk-yes" class="hk-el">YES,</div>
+    <div id="hk-thisis" class="hk-el">THIS IS</div>
+    <div id="hk-tech" class="hk-el mono">TECHNICALLY</div>
+    <div id="hk-me" class="hk-el">ME.</div>
+  </div>
+  <script>
+    const HOOK_BEATS = [
+      ['hk-hey', 0.08, 1.55, 1.55, 0],
+      ['hk-whats', 0.56, 1.60, 1.25, 24],
+      ['hk-up', 1.12, 1.65, 1.35, -24],
+      ['hk-so', 1.60, 3.28, 1.1, -30],
+      ['hk-01', 2.08, 3.28, 1.3, 0],
+      ['hk-first1', 2.08, 3.28, 1.25, 0],
+      ['hk-things', 2.48, 3.28, 1.15, -20],
+      ['hk-first2', 2.80, 3.35, 1.25, 0],
+      ['hk-myname', 3.28, 4.50, 1.1, 0],
+      ['hk-dave', 3.92, 4.65, 1.45, 0],
+      ['hk-yes', 7.60, 10.30, 1.25, 0],
+      ['hk-thisis', 8.32, 10.30, 1.15, 0],
+      ['hk-tech', 8.96, 10.30, 1.2, -16],
+      ['hk-me', 9.76, 10.35, 1.4, 0],
+    ];
+    const tl = gsap.timeline({ paused: true });
+    // Ring burst on landing
+    tl.set('#hk-ring', { visibility: 'visible' }, 0.42);
+    tl.fromTo('#hk-ring', { opacity: 0.9, scale: 0.3 }, { opacity: 0, scale: 2.2, duration: 0.5, ease: 'power2.out' }, 0.42);
+    tl.set('#hk-ring', { visibility: 'hidden' }, 0.95);
+
+    for (const [id, start, end, startScale, dx] of HOOK_BEATS) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      tl.set(el, { visibility: 'visible' }, start);
+      tl.fromTo(
+        el,
+        { opacity: 0, scale: startScale, x: dx },
+        { opacity: 1, scale: 1, x: 0, duration: 0.18, ease: 'back.out(2.0)' },
+        start
+      );
+      tl.to(el, { opacity: 0, duration: 0.14, ease: 'power2.in' }, end - 0.14);
+      tl.set(el, { opacity: 0, visibility: 'hidden' }, end);
+    }
+    window.__timelines['hook'] = tl;
+  </script>
+</template>

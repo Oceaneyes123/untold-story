@@ -1,0 +1,147 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: 'Outfit', sans-serif;
+    }
+    .hud-badge {
+      position: absolute;
+      opacity: 0;
+      visibility: hidden;
+      padding: 16px 32px;
+      border-radius: 14px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      border: 3px solid rgba(255, 255, 255, 0.22);
+    }
+    .hud-title {
+      top: 96px;
+      left: 0;
+      right: 0;
+      width: fit-content;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      font-size: 56px;
+      letter-spacing: 0.04em;
+    }
+    .hud-err {
+      top: 130px;
+      right: 130px;
+      font-family: 'JetBrains Mono', monospace;
+      background: #dc2626;
+      color: #fef2f2;
+      font-size: 34px;
+    }
+    .hud-ok {
+      top: 130px;
+      right: 130px;
+      font-family: 'JetBrains Mono', monospace;
+      background: #16a34a;
+      color: #f0fdf4;
+      font-size: 40px;
+    }
+    .hud-door {
+      top: 84px;
+      left: 110px;
+      background: #991b1b;
+      color: #fef08a;
+      font-size: 42px;
+    }
+    .hud-id {
+      top: 130px;
+      left: 130px;
+      font-family: 'JetBrains Mono', monospace;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 40px;
+    }
+    .hud-kevin {
+      top: 100px;
+      right: 130px;
+      background: #eab308;
+      color: #0f172a;
+      font-size: 52px;
+    }
+    .hud-knees {
+      top: 120px;
+      right: 130px;
+      font-family: 'JetBrains Mono', monospace;
+      background: #0891b2;
+      color: #ecfeff;
+      font-size: 36px;
+    }
+    .hud-chair {
+      top: 120px;
+      left: 130px;
+      background: #6b21a8;
+      color: #f3e8ff;
+      font-size: 46px;
+    }
+    .hud-sub {
+      top: 120px;
+      right: 130px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 46px;
+    }
+    /* Editorial Act Transition Glitch/Wipe */
+    #act-wipe {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(34,211,238,0.22) 0%, #020617 30%, #020617 70%, rgba(236,72,153,0.22) 100%);
+      opacity: 0;
+      visibility: hidden;
+    }
+  </style>
+  <div id="root" data-composition-id="hud" data-width="1920" data-height="1080">
+    <div id="act-wipe"></div>
+    <div id="hud-title" class="hud-badge hud-title">UNWRITTEN STORIES</div>
+    <div id="hud-err" class="hud-badge hud-err">ERR: WHY_NO_WORK</div>
+    <div id="hud-ok" class="hud-badge hud-ok">IT WORKS?!</div>
+    <div id="hud-door" class="hud-badge hud-door">DON'T OPEN THAT DOOR!</div>
+    <div id="hud-id" class="hud-badge hud-id">ID: DAVE?!</div>
+    <div id="hud-kevin" class="hud-badge hud-kevin">IT'S KEVIN.</div>
+    <div id="hud-knees" class="hud-badge hud-knees">// TODO: FIX KNEES</div>
+    <div id="hud-chair" class="hud-badge hud-chair">...OR IS IT?</div>
+    <div id="hud-sub" class="hud-badge hud-sub">SUBSCRIBE!</div>
+  </div>
+  <script>
+    const BADGES = [
+      ['hud-title', 5.44, 7.25],
+      ['hud-err', 32.3, 35.6],
+      ['hud-ok', 38.56, 42.8],
+      ['hud-door', 65.4, 69.8],
+      ['hud-id', 94.1, 98.2],
+      ['hud-kevin', 157.0, 162.5],
+      ['hud-knees', 194.8, 204.5],
+      ['hud-chair', 260.2, 265.2],
+      ['hud-sub', 290.1, 294.2],
+    ];
+    const tl = gsap.timeline({ paused: true });
+    for (const [id, start, end] of BADGES) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      tl.set(el, { visibility: 'visible' }, start);
+      tl.fromTo(
+        el,
+        { opacity: 0, scale: 0.72, rotation: id === 'hud-title' ? 0 : -6, y: 24 },
+        { opacity: 1, scale: 1, rotation: id === 'hud-title' ? 0 : -2, y: 0, duration: 0.24, ease: 'back.out(2.2)' },
+        start
+      );
+      tl.to(el, { opacity: 0, scale: 0.88, y: -16, duration: 0.18, ease: 'power2.in' }, end - 0.18);
+      tl.set(el, { opacity: 0, visibility: 'hidden' }, end);
+    }
+    // Quick editorial wipes at the 7 major act boundaries
+    for (const wt of [26.0, 60.5, 78.0, 124.0, 178.0, 248.5, 288.0]) {
+      tl.set('#act-wipe', { visibility: 'visible' }, wt - 0.12);
+      tl.fromTo('#act-wipe', { opacity: 0 }, { opacity: 0.85, duration: 0.12, ease: 'power2.in' }, wt - 0.12);
+      tl.to('#act-wipe', { opacity: 0, duration: 0.18, ease: 'power2.out' }, wt);
+      tl.set('#act-wipe', { visibility: 'hidden' }, wt + 0.19);
+    }
+    window.__timelines['hud'] = tl;
+  </script>
+</template>

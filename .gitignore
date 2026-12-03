@@ -1,0 +1,39 @@
+# Local dependencies and caches
+node_modules/
+npm-debug.log*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/.codegraph/
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+
+# HyperFrames previews, checks, and editor caches
+**/.hyperframes/artifacts/checks/
+**/.hyperframes/artifacts/snapshots/
+**/.hyperframes/cache/
+**/.hyperframes/preview/
+**/.hyperframes/video-state-lock/
+.thumbnails/
+.waveform-cache/
+
+# Narration outputs and composition audio inputs
+/out/
+/video/*/narration_batches/
+*.[Ww][Aa][Vv]
+!/reference/voice/*.[Ww][Aa][Vv]
+!/video/*/composition/assets/audio/*.[Ww][Aa][Vv]
+
+# Large local audio files
+/video/1-introduction/composition/assets/audio/narration.wav
+/video/2-introduction-short/composition/assets/audio/bgm-bed.wav
+/video/2-introduction-short/composition/assets/audio/narration-labs.wav
+/video/2-introduction-short/composition/assets/audio/narration.wav
+
+# Image and video files
+*.[Pp][Nn][Gg]
+*.[Mm][Pp]4
