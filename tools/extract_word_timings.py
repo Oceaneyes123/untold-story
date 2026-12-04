@@ -19,7 +19,13 @@ def _fmt_srt_time(seconds: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def extract_for_video(video_dir: Path, model: WhisperModel, *, gap_s: float = 0.150) -> dict:
+def extract_for_video(
+    video_dir: Path,
+    model: WhisperModel,
+    *,
+    gap_s: float = 0.180,
+    initial_prompt: str | None = None,
+) -> dict:
     batches_dir = video_dir / "narration_batches"
     manifest = json.loads((batches_dir / "manifest.json").read_text(encoding="utf-8"))
 
@@ -30,10 +36,11 @@ def extract_for_video(video_dir: Path, model: WhisperModel, *, gap_s: float = 0.
     for batch in manifest["batches"]:
         wav_path = batches_dir / batch["filename"]
         batch_dur = float(batch["actual_seconds"])
+        prompt_text = initial_prompt if initial_prompt is not None else (batch.get("text") or None)
         segments, _info = model.transcribe(
             str(wav_path),
             language="en",
-            initial_prompt="Dave, Unwritten Stories, Kevin.",
+            initial_prompt=prompt_text,
             condition_on_previous_text=False,
             word_timestamps=True,
             vad_filter=False,
@@ -101,7 +108,12 @@ def main() -> int:
     p.add_argument("--model", default="small.en", help="faster-whisper model (default: small.en)")
     p.add_argument("--device", default="cuda", help="Device: cuda or cpu (default: cuda)")
     p.add_argument("--compute-type", default="float16", help="Compute type (default: float16)")
-    p.add_argument("--gap-ms", type=float, default=150.0, help="Inter-batch gap in ms (default: 150)")
+    p.add_argument("--gap-ms", type=float, default=180.0, help="Inter-batch gap in ms (default: 180)")
+    p.add_argument(
+        "--initial-prompt",
+        default=None,
+        help="Optional fixed Whisper prompt (default: each batch's script text)",
+    )
     args = p.parse_args()
 
     try:
@@ -111,7 +123,7 @@ def main() -> int:
         model = WhisperModel(args.model, device="cpu", compute_type="int8")
 
     for v in args.videos:
-        res = extract_for_video(v, model, gap_s=args.gap_ms / 1000.0)
+        res = extract_for_video(v, model, gap_s=args.gap_ms / 1000.0, initial_prompt=args.initial_prompt)
         print(
             f"{v}: {res['word_count']} words, {len(res['segments'])} segments, "
             f"{res['total_duration_seconds']:.3f}s -> timing.json, timing_words.csv, timing.srt",

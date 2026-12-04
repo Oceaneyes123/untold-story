@@ -12,11 +12,16 @@ __pycache__/
 .env.*
 !.env.example
 
-# HyperFrames previews, checks, and editor caches
+# HyperFrames renders, previews, and local editor state
+/video/*/composition/renders/
 **/.hyperframes/artifacts/checks/
 **/.hyperframes/artifacts/snapshots/
+**/.hyperframes/backup/
 **/.hyperframes/cache/
+**/.hyperframes/history-id
+**/.hyperframes/history-turns.json
 **/.hyperframes/preview/
+**/.hyperframes/video-state.json
 **/.hyperframes/video-state-lock/
 .thumbnails/
 .waveform-cache/
@@ -24,6 +29,7 @@ __pycache__/
 # Narration outputs and composition audio inputs
 /out/
 /video/*/narration_batches/
+/video/*/ab_test/
 *.[Ww][Aa][Vv]
 !/reference/voice/*.[Ww][Aa][Vv]
 !/video/*/composition/assets/audio/*.[Ww][Aa][Vv]
@@ -33,7 +39,12 @@ __pycache__/
 /video/2-introduction-short/composition/assets/audio/bgm-bed.wav
 /video/2-introduction-short/composition/assets/audio/narration-labs.wav
 /video/2-introduction-short/composition/assets/audio/narration.wav
+/video/3-the-wallet-on-oak-street/composition/assets/audio/ambient_bed.wav
+/video/3-the-wallet-on-oak-street/composition/assets/audio/bgm_noir.wav
+/video/3-the-wallet-on-oak-street/composition/assets/audio/narration.wav
+/video/3-the-wallet-on-oak-street/composition/assets/audio/sfx_cues.wav
 
 # Image and video files
 *.[Pp][Nn][Gg]
 *.[Mm][Pp]4
+*.zip

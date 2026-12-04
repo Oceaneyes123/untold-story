@@ -4,7 +4,7 @@
 Connects to Google Colab through ``colab`` (directly on Linux/WSL, or via
 ``wsl -d Ubuntu-22.04`` on Windows), resolves reference audio (defaulting to
 ``reference/voice/jayjay.mp3``, or a saved VoiceStudio profile via ``--voice``),
-splits the script into 15-30 second batches (default 165 WPM), executes
+splits the script into 6-16 second batches (default 165 WPM), executes
 ``openbmb/VoxCPM2`` on the Colab GPU via ``tools/colab_narrate_worker.py``,
 downloads the rendered batch WAVs, stitches the final ``narration.wav``, and
 stops the Colab VM when finished.
@@ -247,13 +247,13 @@ def _split_long_sentence(sentence: str, max_words: int, max_chars: int) -> list[
 def build_batches(
     text: str,
     *,
-    min_seconds: float = 15.0,
-    target_seconds: float = 22.0,
-    max_seconds: float = 30.0,
+    min_seconds: float = 6.0,
+    target_seconds: float = 11.0,
+    max_seconds: float = 16.0,
     wps: float = DEFAULT_WPM / 60.0,
-    max_chars: int = 520,
+    max_chars: int = 260,
 ) -> list[BatchItem]:
-    """Group sentences into batches targeting ~15-30 seconds of audio each."""
+    """Group sentences into batches targeting ~6-16 seconds of audio each."""
     if wps <= 0:
         raise ValueError("--wps / --wpm must be > 0")
     if not (0 < min_seconds <= target_seconds <= max_seconds):
@@ -482,6 +482,38 @@ def stitch_batches(
     write_wav_atomic(output_path, joined, chosen_sr, bits=wav_bits)
     duration_s = len(joined) / chosen_sr
     return duration_s, chosen_sr
+
+
+def clean_wav_ffmpeg(wav_path: Path, wav_bits: int = 16) -> None:
+    """Apply gentle studio high-pass and spectral denoise to a rendered WAV via ffmpeg."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        log("Warning: ffmpeg not found on PATH; skipping --clean-output denoise.")
+        return
+
+    codec_map = {16: "pcm_s16le", 24: "pcm_s24le", 32: "pcm_f32le"}
+    codec = codec_map.get(wav_bits, "pcm_s16le")
+    tmp_path = wav_path.with_name(f"{wav_path.stem}.clean_tmp{wav_path.suffix}")
+    cmd = [
+        ffmpeg,
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        str(wav_path),
+        "-af",
+        "highpass=f=70,afftdn=nr=12:nf=-42:tn=1",
+        "-c:a",
+        codec,
+        str(tmp_path),
+    ]
+    try:
+        subprocess.run(cmd, check=True)
+        os.replace(tmp_path, wav_path)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
 
 
 # ------------------------------------------------------------------ Colab & Voices
@@ -839,25 +871,30 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--instruct", help="Optional VoxCPM2 style instruction")
     p.add_argument("--seed", type=int, default=None, help="Shared RNG seed across batches")
     p.add_argument("--vary-seed", action="store_true", help="Allow unseeded per-batch variation")
-    p.add_argument("--num-step", type=int, default=16, help="VoxCPM2 inference_timesteps (1-64, default: 16)")
-    p.add_argument("--guidance-scale", type=float, default=2.0, help="VoxCPM2 cfg_value (default: 2.0)")
+    p.add_argument("--num-step", type=int, default=24, help="VoxCPM2 inference_timesteps (1-64, default: 24)")
+    p.add_argument("--guidance-scale", type=float, default=1.5, help="VoxCPM2 cfg_value (default: 1.5)")
     p.add_argument("--no-trim", action="store_true", help="Disable -50 dBFS leading/trailing silence trimming")
 
-    p.add_argument("--min-seconds", type=float, default=15.0, help="Target minimum seconds per batch (default: 15)")
-    p.add_argument("--target-seconds", type=float, default=22.0, help="Target seconds per batch (default: 22)")
-    p.add_argument("--max-seconds", type=float, default=30.0, help="Maximum estimated seconds per batch (default: 30)")
+    p.add_argument("--min-seconds", type=float, default=6.0, help="Target minimum seconds per batch (default: 6)")
+    p.add_argument("--target-seconds", type=float, default=11.0, help="Target seconds per batch (default: 11)")
+    p.add_argument("--max-seconds", type=float, default=16.0, help="Maximum estimated seconds per batch (default: 16)")
     p.add_argument("--wps", type=float, default=None, help="Estimated words/second for batching")
     p.add_argument("--wpm", type=float, default=None, help=f"Estimated words/minute (default: {DEFAULT_WPM})")
-    p.add_argument("--max-chars", type=int, default=520, help="Hard character cap per batch (default: 520)")
+    p.add_argument("--max-chars", type=int, default=260, help="Hard character cap per batch (default: 260)")
 
     p.add_argument("-o", "--output", type=Path, help="Final stitched WAV path (single input; default: narration.wav next to input)")
     p.add_argument("--batches-dir", type=Path, help="Directory for batch WAVs and manifest.json (single input)")
     p.add_argument("--no-concat", action="store_true", help="Keep batch WAVs without stitching final WAV")
-    p.add_argument("--gap-ms", type=float, default=150.0, help="Silence gap (ms) between stitched batches (default: 150)")
+    p.add_argument("--gap-ms", type=float, default=180.0, help="Silence gap (ms) between stitched batches (default: 180)")
     p.add_argument("--crossfade-ms", type=float, default=25.0, help="Crossfade (ms) when --gap-ms is 0 (default: 25)")
     p.add_argument("--sample-rate", type=int, default=48000, help="Final WAV sample rate Hz, 0=native (default: 48000)")
     p.add_argument("--channels", type=int, default=1, choices=(1, 2), help="Final WAV channels (default: 1)")
     p.add_argument("--wav-bits", default="16", choices=("16", "24", "32"), help="WAV bit depth (default: 16)")
+    p.add_argument(
+        "--clean-output",
+        action="store_true",
+        help="Apply gentle studio high-pass + spectral denoise to the stitched WAV via ffmpeg",
+    )
 
     p.add_argument("--wsl-distro", default=DEFAULT_WSL_DISTRO, help=f"WSL distro hosting colab CLI (default: {DEFAULT_WSL_DISTRO})")
     p.add_argument("--session", help="Colab session name (default: auto-derived from first output path)")
@@ -1165,6 +1202,9 @@ def _stitch_job_if_ready(job: _NarrationJob, args: argparse.Namespace) -> None:
         crossfade_ms=args.crossfade_ms,
         wav_bits=int(args.wav_bits),
     )
+    if args.clean_output:
+        clean_wav_ffmpeg(job.output_path, wav_bits=int(args.wav_bits))
+        log(f"Applied studio denoise (--clean-output) -> {job.output_path}")
     log(
         f"Stitched {len(batch_wav_paths)} batch(es) -> {job.output_path} "
         f"({total_dur:.3f}s, {final_sr} Hz, {args.channels}ch, {args.wav_bits}-bit)"

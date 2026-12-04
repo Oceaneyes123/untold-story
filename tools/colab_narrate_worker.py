@@ -101,8 +101,8 @@ def _plan_fingerprint(plan: dict, reference_bytes: bytes) -> bytes:
         "ref_text": plan.get("ref_text") or "",
         "instruct": plan.get("instruct") or "",
         "seed": plan.get("seed"),
-        "num_step": int(plan.get("num_step", 16)),
-        "guidance_scale": float(plan.get("guidance_scale", 2.0)),
+        "num_step": int(plan.get("num_step", 24)),
+        "guidance_scale": float(plan.get("guidance_scale", 1.5)),
         "use_prompt_continuation": bool(plan.get("use_prompt_continuation", True)),
         "trim_silence": bool(plan.get("trim_silence", True)),
         "batches": [[b["index"], b["text"]] for b in plan["batches"]],
@@ -155,8 +155,8 @@ def render(
 
     model_id = plan.get("model") or DEFAULT_MODEL
     seed = plan.get("seed")
-    num_step = int(plan.get("num_step", 16))
-    guidance_scale = float(plan.get("guidance_scale", 2.0))
+    num_step = int(plan.get("num_step", 24))
+    guidance_scale = float(plan.get("guidance_scale", 1.5))
     ref_text = plan.get("ref_text") or None
     instruct = plan.get("instruct") or None
     use_prompt_continuation = bool(plan.get("use_prompt_continuation", True))
