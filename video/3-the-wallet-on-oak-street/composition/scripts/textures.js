@@ -173,7 +173,7 @@ function drawMarcusPortrait(ctx, x, y, w, h, hoodieMode = true) {
  * 11-year-old yellowed driver's license for DANIEL MERCER with Marcus's face in charcoal hoodie,
  * curling bottom-right laminate corner, and retired gold-to-green DMV hologram.
  */
-export function createDanielLicenseTexture(hologramShift = 0) {
+export function createDanielLicenseTexture(hologramShift = 0, { portrait = true, hoodie = true, name = true } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 320;
@@ -195,12 +195,22 @@ export function createDanielLicenseTexture(hologramShift = 0) {
   ctx.fillText('STATE DRIVER LICENSE  •  CLASS D', 18, 31);
 
   // Portrait (Marcus in faded charcoal hoodie)
-  drawMarcusPortrait(ctx, 20, 64, 152, 194, true);
+  if (portrait) {
+    drawMarcusPortrait(ctx, 20, 64, 152, 194, hoodie);
+    // Keep the collar obscured until Marcus recognizes it.
+    if (!hoodie) {
+      ctx.fillStyle = '#313843';
+      ctx.fillRect(20, 213, 152, 45);
+    }
+  } else {
+    ctx.fillStyle = '#827e70';
+    ctx.fillRect(20, 64, 152, 194);
+  }
 
   // Name & details
   ctx.fillStyle = '#1e293b';
   ctx.font = 'bold 27px monospace';
-  ctx.fillText('DANIEL MERCER', 190, 92);
+  if (name) ctx.fillText('DANIEL MERCER', 190, 92);
 
   ctx.fillStyle = '#475569';
   ctx.font = 'bold 14px monospace';
@@ -326,7 +336,7 @@ export function createMarcusLicenseTexture() {
 /**
  * Crisp white thermal receipt from Oak & Fourth Market.
  */
-export function createReceiptTexture() {
+export function createReceiptTexture({ date = false, time = false, debit = false, holder = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = 384;
   canvas.height = 640;
@@ -353,11 +363,9 @@ export function createReceiptTexture() {
   ctx.font = 'bold 14px monospace';
   ctx.fillText('402 OAK ST.  •  OPEN 24 HRS', 192, 80);
 
-  ctx.fillStyle = '#991b1b';
-  ctx.fillRect(24, 96, 336, 36);
-  ctx.fillStyle = '#fef2f2';
-  ctx.font = 'bold 18px monospace';
-  ctx.fillText('NEXT TUESDAY — 11:20 PM', 192, 120);
+  ctx.fillStyle = '#161b24';
+  ctx.font = 'bold 22px monospace';
+  if (date) ctx.fillText(time ? 'NEXT TUESDAY · 11:20 PM' : 'NEXT TUESDAY', 192, 122);
 
   ctx.strokeStyle = '#475569';
   ctx.setLineDash([6, 4]);
@@ -367,7 +375,7 @@ export function createReceiptTexture() {
   ctx.stroke();
 
   ctx.fillStyle = '#090d16';
-  ctx.font = 'bold 16px monospace';
+  ctx.font = 'bold 19px monospace';
   const items = [
     ['1x BLACK COFFEE (MED)', '$2.50', 192],
     ['1x AA BATTERIES (4PK)', '$6.99', 234],
@@ -397,9 +405,9 @@ export function createReceiptTexture() {
   ctx.stroke();
 
   ctx.textAlign = 'left';
-  ctx.font = 'bold 18px monospace';
-  ctx.fillText('DEBIT CARD: ****4912', 24, 432);
-  ctx.fillText('CARDHOLDER: MERCER, D.', 24, 466);
+  ctx.font = 'bold 22px monospace';
+  if (debit) ctx.fillText('DEBIT CARD: ••••4912', 24, 432);
+  if (holder) ctx.fillText('CARDHOLDER: MERCER, D.', 24, 467);
 
   ctx.setLineDash([]);
   // Barcode
@@ -426,7 +434,7 @@ export function createPhoneTexture(mode) {
   if (mode === 'off') {
     ctx.fillStyle = '#07090f';
     ctx.fillRect(0, 0, 360, 680);
-  } else if (mode === 'search') {
+  } else if (mode === 'query' || mode === 'search') {
     ctx.fillStyle = '#e5ebf2';
     ctx.fillRect(0, 0, 360, 680);
     ctx.fillStyle = '#0f172a';
@@ -442,23 +450,20 @@ export function createPhoneTexture(mode) {
     ctx.fillStyle = '#090d16';
     ctx.font = 'bold 20px sans-serif';
     ctx.fillText('Daniel Mercer', 44, 107);
-    // Top result card
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(20, 156, 320, 192);
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(20, 156, 320, 192);
-    ctx.fillStyle = '#1e40af';
-    ctx.font = 'bold 18px sans-serif';
-    ctx.fillText('LOCAL MAN DANIEL MERCER,', 34, 192);
-    ctx.fillText('26, REPORTED MISSING', 34, 218);
-    ctx.fillStyle = '#475569';
-    ctx.font = 'bold 14px monospace';
-    ctx.fillText('ARCHIVE • 10 YEARS AGO', 34, 250);
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '15px sans-serif';
-    ctx.fillText('Last seen 11:24 PM near Fourth St', 34, 284);
-    ctx.fillText('laundromat on Oak Street...', 34, 308);
+    if (mode === 'search') {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(20, 156, 320, 192);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(20, 156, 320, 192);
+      ctx.fillStyle = '#1e40af';
+      ctx.font = 'bold 29px sans-serif';
+      ctx.fillText('Daniel Mercer, 26', 34, 205);
+      ctx.fillText('reported missing', 34, 242);
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText('ARCHIVE · 10 YEARS AGO', 34, 288);
+    }
   } else if (mode === 'article') {
     ctx.fillStyle = '#e5ebf2';
     ctx.fillRect(0, 0, 360, 680);
@@ -469,9 +474,9 @@ export function createPhoneTexture(mode) {
     ctx.fillText('OAK CITY CHRONICLE • ARCHIVE', 20, 44);
 
     ctx.fillStyle = '#090d16';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.fillText('LOCAL MAN DANIEL MERCER,', 20, 108);
-    ctx.fillText('26, REPORTED MISSING', 20, 134);
+    ctx.font = 'bold 29px sans-serif';
+    ctx.fillText('Daniel Mercer, 26', 20, 106);
+    ctx.fillText('reported missing', 20, 138);
     ctx.fillStyle = '#b91c1c';
     ctx.font = 'bold 13px monospace';
     ctx.fillText('CASE STATUS: OPEN / COLD (10 YRS)', 20, 160);
@@ -501,7 +506,7 @@ export function createPhoneTexture(mode) {
     ctx.fillText('power brownout hit the block.', 20, 494);
     ctx.fillText('No witnesses. No security footage.', 20, 534);
     ctx.fillText('No body.', 20, 558);
-  } else if (mode === 'incoming') {
+  } else if (mode === 'incoming' || mode === 'ringing') {
     const g = ctx.createLinearGradient(0, 0, 0, 680);
     g.addColorStop(0, '#0f172a');
     g.addColorStop(1, '#020617');
@@ -525,10 +530,10 @@ export function createPhoneTexture(mode) {
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 34px sans-serif';
-    ctx.fillText('Daniel Mercer', 180, 272);
+    ctx.fillText(mode === 'incoming' ? 'Daniel Mercer' : 'Incoming call', 180, 272);
     ctx.fillStyle = '#94a3b8';
     ctx.font = '16px monospace';
-    ctx.fillText('NO CALLER ID', 180, 308);
+    if (mode === 'incoming') ctx.fillText('NUMBER UNAVAILABLE', 180, 308);
 
     // Decline / Accept buttons placed cleanly above lower caption zone
     ctx.fillStyle = '#ef4444';
@@ -546,13 +551,13 @@ export function createPhoneTexture(mode) {
   } else if (mode === 'ended') {
     ctx.fillStyle = '#090d16';
     ctx.fillRect(0, 0, 360, 680);
-    ctx.fillStyle = '#ef4444';
+    ctx.fillStyle = '#fca5a5';
     ctx.textAlign = 'center';
-    ctx.font = 'bold 24px monospace';
-    ctx.fillText('CALL ENDED', 180, 310);
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '20px monospace';
-    ctx.fillText('01:02', 180, 350);
+    ctx.font = 'bold 46px monospace';
+    ctx.fillText('CALL ENDED', 180, 152);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '34px monospace';
+    ctx.fillText('01:02', 180, 220);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -660,7 +665,7 @@ export function createSimCardTexture() {
   return tex;
 }
 
-export function createPosScreenTexture() {
+export function createPosScreenTexture(future = false) {
   const canvas = document.createElement('canvas');
   canvas.width = 384;
   canvas.height = 288;
@@ -671,7 +676,14 @@ export function createPosScreenTexture() {
   ctx.fillRect(0, 0, 384, 48);
   ctx.fillStyle = '#f8fafc';
   ctx.font = 'bold 18px monospace';
-  ctx.fillText('OAK & FOURTH POS  •  11:20 PM', 16, 30);
+  ctx.fillText(future ? 'OAK & FOURTH POS · 11:20 PM' : 'OAK & FOURTH POS', 16, 30);
+  if (!future) {
+    ctx.font = 'bold 25px monospace';
+    ctx.fillText('REGISTER READY', 20, 141);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
   ctx.fillStyle = '#94a3b8';
   ctx.font = '16px monospace';
   ctx.fillText('1x BLACK COFFEE        $2.50', 20, 88);

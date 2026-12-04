@@ -73,9 +73,23 @@ export function createWorldDiorama(scene, marcus = null) {
   road.receiveShadow = true;
   extGroup.add(road);
 
-  // Wet-asphalt puddle reflections under working streetlamps & bus stop
-  const puddleMatAmber = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.22, depthWrite: false });
-  const puddleMatCyan = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.18, depthWrite: false });
+  const reflectionCanvas = document.createElement('canvas');
+  reflectionCanvas.width = reflectionCanvas.height = 128;
+  const reflectionContext = reflectionCanvas.getContext('2d');
+  const reflectionFalloff = reflectionContext.createRadialGradient(64, 64, 0, 64, 64, 62);
+  reflectionFalloff.addColorStop(0, '#fff');
+  reflectionFalloff.addColorStop(0.45, '#777');
+  reflectionFalloff.addColorStop(1, '#000');
+  reflectionContext.fillStyle = reflectionFalloff;
+  reflectionContext.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 44; i++) {
+    reflectionContext.fillStyle = 'rgba(0,0,0,0.12)';
+    reflectionContext.fillRect(0, seededRandom(i * 2.74) * 128, 128, 1 + i % 3);
+  }
+  const reflectionMask = new THREE.CanvasTexture(reflectionCanvas);
+  const puddleMatAmber = new THREE.MeshBasicMaterial({ color: 0xf59e0b, alphaMap: reflectionMask, transparent: true, opacity: 0.31, depthWrite: false });
+  const puddleMatCyan = new THREE.MeshBasicMaterial({ color: 0x22d3ee, alphaMap: reflectionMask, transparent: true, opacity: 0.24, depthWrite: false });
+  world.streetReflections = { amber: puddleMatAmber, cyan: puddleMatCyan };
   for (const [px, pz, rx, mat] of [
     [-5.0, -1.6, 1.9, puddleMatCyan],
     [0.0, -2.4, 1.5, puddleMatAmber],
@@ -83,7 +97,7 @@ export function createWorldDiorama(scene, marcus = null) {
     [0.5, 3.6, 1.7, puddleMatAmber],
     [7.0, -1.5, 2.0, puddleMatAmber],
   ]) {
-    const pud = new THREE.Mesh(new THREE.CircleGeometry(rx, 16), mat);
+    const pud = new THREE.Mesh(new THREE.PlaneGeometry(rx * 2, rx * 2), mat);
     pud.rotation.x = -Math.PI / 2;
     pud.scale.set(1.4, 0.7, 1);
     pud.position.set(px, 0.012, pz);
@@ -399,8 +413,13 @@ export function createWorldDiorama(scene, marcus = null) {
   // East Wall Entryway: Heavy dark-wood front door + brass deadbolt
   const doorMesh = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.25, 1.05), flatMat(0x271911)));
   doorMesh.position.set(4.08, 1.125, 0.0);
-  const deadboltMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.06, 8), flatMat(0xd97706, { metalness: 0.7, roughness: 0.3 }));
-  deadboltMesh.rotation.z = Math.PI / 2;
+  const brass = flatMat(0xd4a056, { metalness: 0.44, roughness: 0.36 });
+  const deadboltMesh = new THREE.Group();
+  const lockBody = new THREE.Mesh(new THREE.CylinderGeometry(0.053, 0.053, 0.044, 12), brass);
+  lockBody.rotation.z = Math.PI / 2;
+  const lockLever = new THREE.Mesh(new THREE.BoxGeometry(0.023, 0.031, 0.081), brass);
+  lockLever.position.x = -0.032;
+  deadboltMesh.add(lockBody, lockLever);
   deadboltMesh.position.set(3.98, 1.18, -0.38);
   aptGroup.add(doorMesh, deadboltMesh);
   world.deadboltMesh = deadboltMesh;
@@ -413,7 +432,21 @@ export function createWorldDiorama(scene, marcus = null) {
   const mailStack = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.14), flatMat(0xe2e8f0));
   mailStack.position.set(3.62, 0.90, -1.65);
   mailStack.rotation.y = 0.15;
-  const keysMesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.16), flatMat(0x94a3b8, { metalness: 0.8 }));
+  const keysMesh = new THREE.Group();
+  const keyMetal = flatMat(0xa0aec1, { metalness: 0.44, roughness: 0.35 });
+  const keyRing = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.0065, 6, 16), keyMetal);
+  keyRing.rotation.x = -Math.PI / 2;
+  keysMesh.add(keyRing);
+  for (const angle of [-0.31, 0.25]) {
+    const key = new THREE.Group();
+    const bow = new THREE.Mesh(new THREE.BoxGeometry(0.031, 0.011, 0.031), keyMetal);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.008, 0.068), keyMetal);
+    blade.position.z = 0.035;
+    key.add(bow, blade);
+    key.rotation.y = angle;
+    key.position.set(angle * 0.045, 0.004, 0.026);
+    keysMesh.add(key);
+  }
   keysMesh.position.set(3.62, 0.91, -1.3);
   keysMesh.visible = false;
   aptGroup.add(entryCounter, keyTray, mailStack, keysMesh);
@@ -433,25 +466,55 @@ export function createWorldDiorama(scene, marcus = null) {
     leg.position.set(lx, 0.23, lz);
     chairGroup.add(leg);
   }
-  // Faded charcoal hoodie with frayed collar ALREADY draped over backrest
-  const chairHoodie = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.11), flatMat(0x4b525c, { roughness: 0.88 })));
-  chairHoodie.position.set(0, 0.78, -0.22);
-  const frayedCollar = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.028, 6, 10), flatMat(0x646c78, { roughness: 0.9 }));
-  frayedCollar.rotation.x = Math.PI / 2;
-  frayedCollar.position.set(0, 1.03, -0.21);
-  // Distinct loose frayed threads along left side of hoodie collar (matches ID photo!)
-  const frayThreadMat = flatMat(0x9ca3af, { roughness: 0.9 });
+  // Hoodie draped over the chair like an empty garment, with the hood folded forward.
+  const hoodieOutline = new THREE.Shape();
+  hoodieOutline.moveTo(-0.27, -0.15);
+  hoodieOutline.lineTo(-0.24, 0.18);
+  hoodieOutline.quadraticCurveTo(-0.17, 0.29, -0.11, 0.25);
+  hoodieOutline.quadraticCurveTo(-0.08, 0.40, 0.06, 0.35);
+  hoodieOutline.quadraticCurveTo(0.14, 0.33, 0.16, 0.23);
+  hoodieOutline.lineTo(0.27, 0.18);
+  hoodieOutline.lineTo(0.32, -0.11);
+  hoodieOutline.lineTo(0.20, -0.15);
+  hoodieOutline.lineTo(0.18, -0.04);
+  hoodieOutline.lineTo(0.14, -0.22);
+  hoodieOutline.lineTo(-0.14, -0.22);
+  hoodieOutline.lineTo(-0.17, -0.05);
+  hoodieOutline.lineTo(-0.20, -0.16);
+  hoodieOutline.closePath();
+  const hoodieFabric = flatMat(0x545a66, { roughness: 0.93 });
+  hoodieFabric.side = THREE.DoubleSide;
+  const chairHoodie = addShadow(new THREE.Mesh(new THREE.ExtrudeGeometry(hoodieOutline, {
+    depth: 0.034, bevelSize: 0.013, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 7,
+  }), hoodieFabric));
+  chairHoodie.position.set(-0.09, 0.78, -0.29);
+  chairHoodie.rotation.y = -0.28;
+  const hoodSeam = new THREE.Shape();
+  hoodSeam.moveTo(-0.10, 0.24);
+  hoodSeam.quadraticCurveTo(-0.035, 0.13, 0.11, 0.24);
+  hoodSeam.quadraticCurveTo(0.08, 0.16, 0.01, 0.14);
+  hoodSeam.quadraticCurveTo(-0.07, 0.13, -0.10, 0.24);
+  const seamFabric = flatMat(0x20232d, { roughness: 0.97 });
+  seamFabric.side = THREE.DoubleSide;
+  const frayedCollar = new THREE.Mesh(new THREE.ShapeGeometry(hoodSeam), seamFabric);
+  frayedCollar.position.z = -0.015;
+  chairHoodie.add(frayedCollar);
+  const frayThreadMat = flatMat(0x9da1a8, { roughness: 0.9 });
   const fray1 = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.07, 0.012), frayThreadMat);
-  fray1.position.set(-0.08, 1.04, -0.13);
+  fray1.position.set(-0.13, 0.973, -0.317);
   fray1.rotation.z = 0.45;
   const fray2 = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.055, 0.012), frayThreadMat);
-  fray2.position.set(-0.04, 1.05, -0.12);
+  fray2.position.set(-0.10, 0.955, -0.318);
   fray2.rotation.z = 0.25;
-  chairGroup.add(cSeat, cBack, chairHoodie, frayedCollar, fray1, fray2);
+  const chairHoodieGroup = new THREE.Group();
+  chairHoodieGroup.add(chairHoodie, fray1, fray2);
+  chairGroup.add(cSeat, cBack, chairHoodieGroup);
+  world.chairHoodie = chairHoodieGroup;
 
   // Wet commuter coat draped over the hoodie from Scene 23 onward (leaves frayed collar visible!)
   const chairWetCoat = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.34, 0.16), flatMat(0x1b2436, { roughness: 0.36 })));
-  chairWetCoat.position.set(0, 0.70, -0.20);
+  chairWetCoat.position.set(0.15, 0.68, -0.15);
+  chairWetCoat.rotation.set(0.12, 0.09, -0.27);
   chairWetCoat.visible = false;
   chairGroup.add(chairWetCoat);
   aptGroup.add(chairGroup);
@@ -602,16 +665,19 @@ export function createWorldDiorama(scene, marcus = null) {
   mFloor.rotation.x = -Math.PI / 2;
   const mCounter = addShadow(new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.95, 0.85), flatMat(0x334155)));
   mCounter.position.set(0, 0.475, -0.6);
+  const posScreen = new THREE.MeshBasicMaterial({ map: createPosScreenTexture(), toneMapped: false });
   const posStand = new THREE.Mesh(
     new THREE.BoxGeometry(0.48, 0.36, 0.06),
     [
       flatMat(0x0f172a), flatMat(0x0f172a), flatMat(0x0f172a), flatMat(0x0f172a),
-      new THREE.MeshBasicMaterial({ map: createPosScreenTexture() }),
+      posScreen,
       flatMat(0x0f172a),
     ]
   );
   posStand.position.set(0.65, 1.15, -0.55);
   posStand.rotation.x = -0.35;
+  world.posScreen = posScreen;
+  world.posTextures = { ready: posScreen.map, future: createPosScreenTexture(true) };
   const marketSign = new THREE.Mesh(
     new THREE.PlaneGeometry(3.2, 0.66),
     new THREE.MeshBasicMaterial({ map: createSignTexture('OAK & FOURTH MARKET', '#0f172a', '#ef4444') })
@@ -638,10 +704,11 @@ export function createWorldDiorama(scene, marcus = null) {
   simPack.position.set(0.12, 0.96, -0.55);
   const marketReceiptStrip = new THREE.Mesh(
     new THREE.PlaneGeometry(0.12, 0.22),
-    new THREE.MeshBasicMaterial({ map: createReceiptTexture() })
+    new THREE.MeshBasicMaterial({ map: createReceiptTexture(), toneMapped: false })
   );
   marketReceiptStrip.position.set(1.05, 1.08, -0.41);
   marketReceiptStrip.rotation.x = -0.2;
+  world.marketReceiptStrip = marketReceiptStrip;
   const receiptPrinter = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.26), flatMat(0x1e293b)));
   receiptPrinter.position.set(1.05, 1.03, -0.55);
   const marketShelf = addShadow(new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.0, 0.45), flatMat(0x1f2937)));
@@ -657,7 +724,21 @@ export function createWorldDiorama(scene, marcus = null) {
 
   // Worn Brown Leather Wallet (with visible split spine seam)
   const walletMesh = new THREE.Group();
-  const leatherMat = flatMat(0x6b3e22, { roughness: 0.45 });
+  const leatherCanvas = document.createElement('canvas');
+  leatherCanvas.width = leatherCanvas.height = 128;
+  const leather = leatherCanvas.getContext('2d');
+  leather.fillStyle = '#714a35';
+  leather.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 2100; i++) {
+    leather.fillStyle = i % 3 === 0 ? '#78503a' : '#67412e';
+    leather.fillRect(seededRandom(i * 1.83) * 128, seededRandom(i * 3.73) * 128, 1 + i % 4, 1);
+  }
+  leather.strokeStyle = '#b18360';
+  leather.setLineDash([3, 3]);
+  leather.strokeRect(6, 6, 116, 116);
+  const leatherTexture = new THREE.CanvasTexture(leatherCanvas);
+  leatherTexture.colorSpace = THREE.SRGBColorSpace;
+  const leatherMat = new THREE.MeshStandardMaterial({ map: leatherTexture, roughness: 0.72 });
   const splitSeamMat = flatMat(0x1f1209, { roughness: 0.9 });
   const wLeft = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.022, 0.13), leatherMat));
   wLeft.position.set(-0.09, 0, 0);
@@ -665,6 +746,7 @@ export function createWorldDiorama(scene, marcus = null) {
   wRight.position.set(0.09, 0, 0);
   const wSpineSplit = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.024, 0.132), splitSeamMat);
   walletMesh.add(wLeft, wRight, wSpineSplit);
+  world.walletLeaf = wRight;
   propsGroup.add(walletMesh);
   world.walletMesh = walletMesh;
 
@@ -678,20 +760,24 @@ export function createWorldDiorama(scene, marcus = null) {
   world.crumpledReceiptMesh = crumpledReceiptMesh;
 
   // Daniel Mercer's 11-year-old License (with gold & green hologram textures)
-  const danielTexGold = createDanielLicenseTexture(0);
-  const danielTexGreen = createDanielLicenseTexture(1);
+  world.danielTextures = {
+    blank: createDanielLicenseTexture(0, { portrait: false, name: false }),
+    name: createDanielLicenseTexture(0, { portrait: false }),
+    face: createDanielLicenseTexture(0, { hoodie: false, name: false }),
+    namedFace: createDanielLicenseTexture(0, { hoodie: false }),
+    seal: createDanielLicenseTexture(1, { hoodie: false }),
+    full: createDanielLicenseTexture(),
+  };
   const danielLicenseMat = new THREE.MeshStandardMaterial({
-    map: danielTexGold,
-    roughness: 0.32,
-    metalness: 0.18,
+    map: world.danielTextures.blank,
+    roughness: 0.86,
+    metalness: 0.02,
   });
   const danielLicenseMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.15), danielLicenseMat);
   danielLicenseMesh.rotation.x = -Math.PI / 2;
   danielLicenseMesh.visible = false;
   propsGroup.add(danielLicenseMesh);
   world.danielLicenseMesh = danielLicenseMesh;
-  world.danielTexGold = danielTexGold;
-  world.danielTexGreen = danielTexGreen;
 
   // Marcus's Real License
   const marcusLicenseMesh = new THREE.Mesh(
@@ -704,9 +790,16 @@ export function createWorldDiorama(scene, marcus = null) {
   world.marcusLicenseMesh = marcusLicenseMesh;
 
   // Oak & Fourth Market Thermal Receipt
+  world.receiptTextures = {
+    goods: createReceiptTexture(),
+    date: createReceiptTexture({ date: true }),
+    time: createReceiptTexture({ date: true, time: true }),
+    debit: createReceiptTexture({ date: true, time: true, debit: true }),
+    full: createReceiptTexture({ date: true, time: true, debit: true, holder: true }),
+  };
   const receiptMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(0.16, 0.27),
-    new THREE.MeshStandardMaterial({ map: createReceiptTexture(), roughness: 0.72 })
+    new THREE.MeshStandardMaterial({ map: world.receiptTextures.goods, roughness: 0.91 })
   );
   receiptMesh.rotation.x = -Math.PI / 2;
   receiptMesh.visible = false;
@@ -726,8 +819,10 @@ export function createWorldDiorama(scene, marcus = null) {
   // Matte-Black Smartphone with swappable UI textures
   const phoneTextures = {
     off: createPhoneTexture('off'),
+    query: createPhoneTexture('query'),
     search: createPhoneTexture('search'),
     article: createPhoneTexture('article'),
+    ringing: createPhoneTexture('ringing'),
     incoming: createPhoneTexture('incoming'),
     ended: createPhoneTexture('ended'),
   };
@@ -744,15 +839,8 @@ export function createWorldDiorama(scene, marcus = null) {
   world.phoneScreenMat = phoneScreenMat;
   world.phoneTextures = phoneTextures;
 
-  // Hand-held phone & wallet slots on Marcus's right hand
+  // Hand-held wallet slot on Marcus's right hand
   if (marcus) {
-    const handPhone = phoneGroup.clone();
-    handPhone.position.set(-0.02, -0.02, 0.02);
-    handPhone.rotation.set(Math.PI / 2, 0, Math.PI / 2);
-    handPhone.visible = false;
-    marcus.armR.handPropSlot.add(handPhone);
-    world.handPhone = handPhone;
-
     const handWallet = walletMesh.clone();
     handWallet.scale.set(0.9, 0.9, 0.9);
     handWallet.position.set(0.0, 0.01, 0.04);

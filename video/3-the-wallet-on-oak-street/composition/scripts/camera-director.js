@@ -67,9 +67,8 @@ export function evaluateCameraShots(shots, t, camera, shakes = []) {
   const fov = lerp(prev.fov ?? 40, cur.fov ?? 40, k);
   const roll = lerp(prev.roll ?? 0, cur.roll ?? 0, k);
 
-  // Subtle deterministic neo-noir handheld float
-  let shakeX = Math.sin(t * 1.15) * 0.012;
-  let shakeY = Math.cos(t * 0.9) * 0.009;
+  let shakeX = 0;
+  let shakeY = 0;
 
   for (let i = 0; i < shakes.length; i++) {
     const s = shakes[i];
@@ -87,7 +86,7 @@ export function evaluateCameraShots(shots, t, camera, shakes = []) {
   if (Math.abs(roll) > 0.0001) {
     camera.rotation.z += roll;
   }
-  if (Math.abs(camera.fov - fov) > 0.05) {
+  if (camera.fov !== fov) {
     camera.fov = fov;
     camera.updateProjectionMatrix();
   }

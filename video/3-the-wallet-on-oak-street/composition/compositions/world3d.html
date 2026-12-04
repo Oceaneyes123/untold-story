@@ -13,13 +13,13 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 52%, rgba(2, 6, 16, 0.62) 100%);
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 54%, rgba(2, 6, 16, 0.38) 100%);
     }
     #noir-grain {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      opacity: 0.045;
+      opacity: 0.020;
       background-image: repeating-radial-gradient(circle at 17% 32%, rgba(255,255,255,0.4) 0, rgba(0,0,0,0.4) 1px, transparent 2px);
       background-size: 6px 6px;
     }
@@ -73,20 +73,12 @@
       pointer-events: none;
       opacity: 0;
     }
-    #hud-outro {
+    #picture-fade {
       position: absolute;
-      top: 140px;
-      right: 120px;
-      max-width: 680px;
-      padding: 26px 32px;
-      border-radius: 12px;
-      background: rgba(7, 11, 20, 0.88);
-      border: 1px solid rgba(245, 158, 11, 0.55);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-      font-family: 'Outfit', sans-serif;
-      text-align: right;
+      inset: 0;
+      background: #000;
       pointer-events: none;
-      opacity: 0;
+      opacity: 1;
     }
   </style>
   <div id="root" data-composition-id="world3d" data-width="1920" data-height="1080">
@@ -97,14 +89,14 @@
     <div id="hud-stamp" data-layout-allow-overlap>OAK STREET — 11:24 PM</div>
 
     <div id="hud-brownout" class="hud-overlay hud-alert" data-layout-allow-overlap>
-      <div id="hud-brownout-tag" class="hud-tag" style="color:#ef4444;">● REC • ARCHIVE CCTV CAM 04</div>
+      <div class="hud-tag" style="color:#fca5a5;">ARCHIVE REPORT</div>
       <div class="hud-title">OAK ST &amp; 4TH — 11:24 PM</div>
-      <div id="hud-brownout-sub" class="hud-sub">STATUS: LOCALIZED POWER GRID FAILURE_</div>
+      <div id="hud-brownout-sub" class="hud-sub">LOCALIZED POWER BROWNOUT</div>
     </div>
 
     <div id="hud-prank" class="hud-overlay" data-layout-allow-overlap>
       <div class="hud-tag">HYPOTHESIS 01 • IT TEAM</div>
-      <div class="hud-title">BADGE #4419 vs. MERCER ID</div>
+      <div class="hud-title">EMPLOYEE BADGE / MERCER ID</div>
       <div id="hud-prank-sub" class="hud-sub">COMPARING EMPLOYEE BADGE..._</div>
     </div>
 
@@ -114,11 +106,7 @@
       <div class="hud-sub">OAK &amp; FOURTH MARKET — 11:20 PM</div>
     </div>
 
-    <div id="hud-outro" data-layout-allow-overlap>
-      <div class="hud-tag" style="color:#f59e0b;">7 DAYS LEFT</div>
-      <div class="hud-title">WHAT IS YOUR FIRST MOVE?</div>
-      <div class="hud-sub" style="color:#cbd5e1;">LEAVE YOUR THEORY BELOW</div>
-    </div>
+    <div id="picture-fade" data-layout-ignore></div>
   </div>
   <script>
     window.__timelines["world3d"] = gsap.timeline({ paused: true });
@@ -190,24 +178,23 @@
     const composer = new EffectComposer(renderer);
     composer.setSize(1920, 1080);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(new THREE.Vector2(1920, 1080), 0.20, 0.34, 0.88);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(1920, 1080), 0.15, 0.32, 0.90);
     composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
 
     const hudStamp = document.getElementById('hud-stamp');
     const hudBrownout = document.getElementById('hud-brownout');
-    const hudBrownoutTag = document.getElementById('hud-brownout-tag');
     const hudBrownoutSub = document.getElementById('hud-brownout-sub');
     const hudPrank = document.getElementById('hud-prank');
     const hudPrankSub = document.getElementById('hud-prank-sub');
     const hudCountdown = document.getElementById('hud-countdown');
-    const hudOutro = document.getElementById('hud-outro');
+    const pictureFade = document.getElementById('picture-fade');
 
     const STAMPS = [
       [0.5, 2.5, 'OAK STREET — 11:24 PM'],
       [119.8, 122.0, 'APARTMENT 2B — 11:32 PM'],
       [355.2, 357.5, 'APARTMENT 2B — 11:36 PM'],
-      [620.2, 622.5, 'NEXT TUESDAY — 11:20 PM'],
+      [623.16, 626.86, 'NEXT TUESDAY — 11:20 PM'],
     ];
 
     function animateCard(el, t, s, e, maxOp = 0.95) {
@@ -238,34 +225,25 @@
       }
       if (!stampActive) hudStamp.style.opacity = '0';
 
-      // 03:08 CCTV Brownout Overlay
-      const bOp = animateCard(hudBrownout, t, 188.41, 197.16, 0.94);
-      if (bOp > 0) {
-        const recDot = Math.floor(t * 3.0) % 2 === 0 ? '●' : '○';
-        hudBrownoutTag.textContent = `${recDot} REC • ARCHIVE CCTV CAM 04`;
-        hudBrownoutSub.textContent = `STATUS: LOCALIZED POWER GRID FAILURE${cursor}`;
-        if (t > 192.0) {
-          hudBrownout.style.opacity = (bOp * (Math.sin(t * 28) > 0 ? 0.85 : 0.25)).toFixed(3);
-        }
-      }
+      // Reconstruct the report's account without implying CCTV footage exists.
+      animateCard(hudBrownout, t, 189.25, 197.16, 0.94);
+      hudBrownoutSub.style.visibility = t >= 195.82 ? 'visible' : 'hidden';
 
       // 04:38 IT Prank Hypothesis Overlay
       const pOp = animateCard(hudPrank, t, 278.78, 288.68, 0.95);
       if (pOp > 0) {
         hudPrankSub.textContent = (t > 286.0 ? 'STATUS: UNLIKELY — CHECK LICENSE' : 'COMPARING EMPLOYEE BADGE...') + cursor;
-        hudPrankSub.style.color = t > 286.0 ? '#ef4444' : '#94a3b8';
+        hudPrankSub.style.color = t > 286.0 ? '#fca5a5' : '#94a3b8';
       }
 
       // 10:50 7-Day Countdown Overlay
-      animateCard(hudCountdown, t, 649.18, 656.30, 0.96);
-
-      // Outro Comment-Bait Prompt Card (687.2s - 698.8s)
-      animateCard(hudOutro, t, 687.2, 698.8, 0.96);
+      animateCard(hudCountdown, t, 651.265, 656.30, 0.96);
     }
 
     function renderAt(time) {
       updateSceneAtTime(time, ctx);
       updateHudOverlays(time);
+      pictureFade.style.opacity = smoothstep(700.35, 701.38, time);
       composer.render();
     }
 
